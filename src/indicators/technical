@@ -1,0 +1,26 @@
+# src/indicators/technical.py
+from ta.momentum import RSIIndicator
+from ta.trend import EMAIndicator
+
+def apply_indicators(df):
+    df.columns = df.columns.str.lower()
+
+    """
+    Toma un DataFrame y le añade columnas con RSI y EMAs.
+    """
+    # Evitamos modificar el dataframe original (buena práctica)
+    df = df.copy()
+    
+    # RSI
+    rsi = RSIIndicator(close=df["close"], window=14)
+    df["RSI"] = rsi.rsi()
+    
+    # EMAs
+    df["EMA_9"] = EMAIndicator(close=df["close"], window=9).ema_indicator()
+    df["EMA_21"] = EMAIndicator(close=df["close"], window=21).ema_indicator()
+    
+    if len(df) < 21:
+        raise ValueError(f"Se necesitan al menos 21 filas, se recibieron {len(df)}")
+
+    return df
+    

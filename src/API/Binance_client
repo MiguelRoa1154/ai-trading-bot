@@ -1,0 +1,33 @@
+# src/api/binance_client.py
+import requests
+import pandas as pd
+
+def get_binance_data(symbol="BTCUSDT", interval="1h", limit=100):
+    """
+    Obtiene datos de la API de Binance y los devuelve en un DataFrame limpio.
+    """
+    url = "https://api.binance.com/api/v3/klines"
+    params = {"symbol": symbol, "interval": interval, "limit": limit}
+    
+    try:
+        response = requests.get(url, params=params, timeout=10 )
+        response.raise_for_status() # Lanza error si la API falla
+        data = response.json()
+        
+        df = pd.DataFrame(data).iloc[:, :6]
+        df.columns = ["timestamp", "open", "high", "low", "close", "volume"]
+        
+        # Convertir a tipos numéricos
+        for col in ["open", "high", "low", "close", "volume"]:
+            df[col] = df[col].astype(float)
+            
+        # Convertir timestamp a fecha leíble
+        df["timestamp"] = pd.to_datetime(df["timestamp"], unit='ms')
+        
+        return df
+    except requests.exceptions.HTTPError as e:
+        print(f"Error HTTP: {e}")
+    except requests.exceptions.ConnectionError:
+         print("Sin conexión a internet")
+    except Exception as e:
+        print(f"Error inesperado: {e}")
